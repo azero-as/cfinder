@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1c160f"/>
+  <defs>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#8a6630" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#8a6630" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4420"/>
+      <stop offset=".25" stop-color="#f3dfa6"/>
+      <stop offset=".55" stop-color="#c9a96e"/>
+      <stop offset="1" stop-color="#4a3818"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".8"/>
+      <stop offset=".32" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".68" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".8"/>
+    </linearGradient>
+    <clipPath id="wheels">
+      <rect x="11" y="10" width="13" height="44" rx="3"/>
+      <rect x="25.5" y="10" width="13" height="44" rx="3"/>
+      <rect x="40" y="10" width="13" height="44" rx="3"/>
+    </clipPath>
+    <!-- Digits drawn as lines in an 8 by 12 box, so they look the same without any font. -->
+    <g id="d1"><path d="M1.5 2.5L4.5 0V12"/></g>
+    <g id="d2"><path d="M.5 3C.5 1.2 2 0 4 0s3.5 1.3 3.5 3.2c0 1.8-1.5 3.1-3 4.3L.5 12h7.3"/></g>
+    <g id="d3"><path d="M.8 1.5C1.6.5 2.7 0 4 0c2 0 3.4 1.2 3.4 3S6 6 4 6c2.2 0 3.8 1.3 3.8 3s-1.6 3-3.8 3c-1.4 0-2.7-.6-3.5-1.6M2.8 6H4"/></g>
+    <g id="d4"><path d="M5.5 12V0L0 8.5h8"/></g>
+    <g id="d5"><path d="M7.3 0h-6l-.5 5.3c.9-.6 2-.9 3.2-.9 2.3 0 3.8 1.5 3.8 3.8S6.2 12 3.9 12c-1.4 0-2.6-.5-3.5-1.5"/></g>
+    <g id="d6"><path d="M6.8.8C6 .3 5.1 0 4.2 0 1.8 0 .3 2.6.3 6.5.3 10 1.7 12 4 12c2.2 0 3.7-1.6 3.7-3.8S6.2 4.5 4.1 4.5C2.3 4.5.9 5.6.4 7.2"/></g>
+    <g id="d7"><path d="M.3 0h7.4L3 12"/></g>
+    <g id="d8"><path d="M4 6C2 6 .8 4.8.8 3S2.2 0 4 0s3.2 1.2 3.2 3S6 6 4 6C1.8 6 .3 7.3.3 9s1.6 3 3.7 3 3.7-1.2 3.7-3S6.2 6 4 6z"/></g>
+    <g id="d9"><path d="M1.2 11.2c.8.5 1.7.8 2.6.8 2.4 0 3.9-2.6 3.9-6.5C7.7 2 6.3 0 4 0 1.8 0 .3 1.6.3 3.8S1.8 7.5 3.9 7.5c1.8 0 3.2-1.1 3.7-2.7"/></g>
+  </defs>
+
+  <!-- A row of number wheels between two metal ends, like a combination
+       lock's dials, so the icon fits any number lock. The rows read 147,
+       258 and 369: each of 1 to 9 shows once, so no row looks like a real
+       code to try. -->
+  <rect width="64" height="64" rx="14" fill="url(#glow)"/>
+  <rect x="4" y="15" width="9" height="34" rx="2" fill="url(#metal)"/>
+  <rect x="51" y="15" width="9" height="34" rx="2" fill="url(#metal)"/>
+  <!-- Shows as dark seams in the gaps between the wheels. -->
+  <rect x="22" y="13" width="20" height="38" fill="#0a0806"/>
+  <g clip-path="url(#wheels)">
+    <rect x="11" y="10" width="42" height="44" fill="#2b251c"/>
+    <g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- The digits above and below the reading row, squashed as on a turning wheel. -->
+      <g stroke="#cbbd9f">
+        <use href="#d1" transform="translate(13.5 13) scale(1 .5)"/>
+        <use href="#d4" transform="translate(28 13) scale(1 .5)"/>
+        <use href="#d7" transform="translate(42.5 13) scale(1 .5)"/>
+        <use href="#d3" transform="translate(13.5 45) scale(1 .5)"/>
+        <use href="#d6" transform="translate(28 45) scale(1 .5)"/>
+        <use href="#d9" transform="translate(42.5 45) scale(1 .5)"/>
+      </g>
+      <g stroke="#f1e6cc">
+        <use href="#d2" x="13.5" y="26"/>
+        <use href="#d5" x="28" y="26"/>
+        <use href="#d8" x="42.5" y="26"/>
+      </g>
+    </g>
+    <rect x="11" y="10" width="42" height="44" fill="url(#shade)"/>
+  </g>
+  <!-- A thin gold edge, so the dark icon still shows on a dark background. -->
+  <rect class="edge" x=".75" y=".75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#c9a96e" stroke-opacity=".5" stroke-width="1.5"/>
+</svg>

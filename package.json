@@ -1,0 +1,10 @@
+{
+  "name": "digit-guesser",
+  "private": true,
+  "type": "module",
+  "description": "Static site, no build step. This file only lets `npm test` run the tests.",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "CFinder",
+  "short_name": "CFinder",
+  "description": "Work through the combinations of a forgotten number lock without trying any code twice.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14100b",
+  "theme_color": "#14100b",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
