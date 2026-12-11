@@ -6,7 +6,7 @@
 // called a project.
 
 import * as db from './db.js';
-import { ALL_DIGITS, MAX_LENGTH, MIN_LENGTH, parseCodes, pickNext, spaceSize } from './codes.js';
+import { ALL_DIGITS, MAX_LENGTH, MIN_LENGTH, ORDERS, codeFromIndex, parseCodes, pickInOrder, pickNext, spaceSize } from './codes.js';
 import { APP_NAME, BACKUP_APP, BACKUP_VERSION, cleanName, describeDigits, pickStartProject, validateBackup } from './projects.js';
 
 const app = document.getElementById('app');
@@ -48,9 +48,12 @@ function listSome(items, max = 8) {
   return items.length > max ? `${head} and ${items.length - max} more` : head;
 }
 
+const ORDER_NAMES = { random: 'Random', up: 'Count up', down: 'Count down' };
+
 function describeProject(p) {
   const total = spaceSize(p.length, p.allowed);
-  return `${plural(p.length, 'digit')} · ${describeDigits(p.allowed)} · ${plural(total, 'combination')}`;
+  const order = p.order === 'up' || p.order === 'down' ? ` · ${ORDER_NAMES[p.order].toLowerCase()}` : '';
+  return `${plural(p.length, 'digit')} · ${describeDigits(p.allowed)} · ${plural(total, 'combination')}${order}`;
 }
 
 /**
@@ -125,7 +128,9 @@ const currentAttempt = (attempts) => attempts.findLast((a) => a.source === 'gene
  */
 async function generateNext(project, tried) {
   for (let i = 0; i < 10; i++) {
-    const code = pickNext(project.length, project.allowed, tried);
+    const code = project.order === 'up' || project.order === 'down'
+      ? pickInOrder(project.length, project.allowed, tried, project.order)
+      : pickNext(project.length, project.allowed, tried);
     if (code === null) return null;
     const [added] = await db.addAttempts(project.id, [code], 'generated');
     if (added) return added;
@@ -250,6 +255,9 @@ async function projectView(id) {
   const nameInput = h('input', { id: 'rename', value: project.name, maxlength: '80', required: true, autocomplete: 'off' });
   const settingsStatus = h('p', { class: 'status', role: 'status' });
   const exportStatus = h('p', { class: 'status', role: 'status' });
+  const orderStatus = h('p', { class: 'status', role: 'status' });
+  const order = orderPicker('order', project.order ?? 'random', onOrder);
+  order.showExamples(project.length, project.allowed);
   const settings = h('details', { class: 'panel' },
     h('summary', {}, 'Lock settings'),
     h('div', { class: 'stack' },
@@ -257,6 +265,8 @@ async function projectView(id) {
         h('label', { for: 'rename' }, 'Name'),
         h('div', { class: 'row' }, nameInput, h('button', {}, 'Save name')),
         settingsStatus),
+      order.el,
+      orderStatus,
       h('h3', {}, 'Backup'),
       h('p', { class: 'desc' }, 'Save this lock and its tried codes to a file, to keep a copy or to move it to another device. Bring it back with Import backup in the side panel. The file holds every tried code, including the one that opened the lock, so keep it private.'),
       h('div', { class: 'row' }, h('button', { type: 'button', onclick: onExport }, 'Export backup')),
@@ -429,6 +439,14 @@ async function projectView(id) {
     });
   }
 
+  async function onOrder(value) {
+    await act(async () => {
+      await db.saveProject({ ...project, order: value, updatedAt: Date.now() });
+      await reload();
+      orderStatus.textContent = 'Saved. The next code follows the new order.';
+    });
+  }
+
   async function onRename(event) {
     event.preventDefault();
     const name = cleanName(nameInput.value);
@@ -513,6 +531,33 @@ async function importBackupFile(file) {
     '.',
     s.skippedProjects ? ` Skipped ${plural(s.skippedProjects, 'lock')} whose digits differ from the one stored here.` : '',
   ].join('');
+}
+
+/**
+ * Radio buttons for how a lock is worked through, each with the first codes
+ * it would show. Call showExamples when the digits change.
+ */
+function orderPicker(groupName, current, onChange) {
+  const inputs = ORDERS.map((order) => h('input', {
+    type: 'radio', name: groupName, value: order, checked: order === current,
+    onchange: () => onChange?.(order),
+  }));
+  const examples = ORDERS.map(() => h('span', { class: 'example' }));
+  const el = h('fieldset', { class: 'field' },
+    h('legend', {}, 'Order'),
+    h('div', { class: 'order-picker' },
+      ORDERS.map((order, i) => h('label', { class: 'option' }, inputs[i], h('span', { class: 'option-name' }, ORDER_NAMES[order]), examples[i]))),
+    h('p', { class: 'hint' }, 'Counting is quicker by hand: most tries only turn the last ring.'));
+
+  function showExamples(length, allowed) {
+    const total = Number.isInteger(length) && length >= MIN_LENGTH && length <= MAX_LENGTH && allowed.length
+      ? spaceSize(length, allowed) : 0;
+    const at = (i) => codeFromIndex(i, length, allowed);
+    examples[0].textContent = total ? 'No pattern' : '';
+    examples[1].textContent = total > 1 ? `${at(0)}, ${at(1)}, …` : '';
+    examples[2].textContent = total > 1 ? `${at(total - 1)}, ${at(total - 2)}, …` : '';
+  }
+  return { el, showExamples, value: () => inputs.find((input) => input.checked)?.value ?? 'random' };
 }
 
 // ---------- side panel
@@ -610,6 +655,7 @@ async function newView() {
       h('button', { type: 'button', class: 'link', onclick: () => setAll(false) }, 'Clear')),
     digitsError);
   const count = h('p', { class: 'count', 'aria-live': 'polite' });
+  const order = orderPicker('new-order', 'random');
   const earlierText = h('textarea', {
     id: 'new-earlier', rows: '3', spellcheck: 'false', autocomplete: 'off', placeholder: '1234\n0000',
     'aria-describedby': 'new-earlier-error',
@@ -647,6 +693,7 @@ async function newView() {
     count.textContent = Number.isInteger(n) && n >= MIN_LENGTH && n <= MAX_LENGTH && a.length
       ? `${plural(spaceSize(n, a), 'combination')} to work through.`
       : '';
+    order.showExamples(n, a);
   }
 
   function onInput(event) {
@@ -688,7 +735,7 @@ async function newView() {
     try {
       const now = Date.now();
       const project = {
-        id: crypto.randomUUID(), name: projectName, length: n, allowed: a,
+        id: crypto.randomUUID(), name: projectName, length: n, allowed: a, order: order.value(),
         status: 'active', solvedCode: null, solvedAt: null, createdAt: now, updatedAt: now,
       };
       await db.saveProject(project);
@@ -716,6 +763,7 @@ async function newView() {
         h('div', { class: 'field' }, h('label', { for: 'length' }, 'Number of digits'), length, lengthError),
         digits,
         count,
+        order.el,
         earlierPanel,
         saveError,
         submit),

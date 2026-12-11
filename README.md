@@ -4,6 +4,9 @@ Forgot the code to a number lock? Add the lock, choose how many digits it has
 and which digits it uses, and the site shows one code at a time. Every code it
 shows is saved, and no code is shown twice.
 
+- **Order** picks how codes come: at random, counting up (0000, 0001, …) or
+  counting down (9999, 9998, …). Counting skips codes already tried. Change it
+  any time under **Lock settings**.
 - **Next code** saves the next code you have not had before.
 - **It opened!** marks the lock as opened and keeps the winning code.
   **It did not open after all** undoes that.
@@ -18,8 +21,8 @@ shows is saved, and no code is shown twice.
   and **Privacy**. It starts folded to a narrow strip on every visit; click the
   name at its top to open it and fold it again. On a phone the name is the top
   bar, and tapping it drops the panel over the page.
-- **Lock settings** on a lock's page renames it, exports it as a backup file,
-  or deletes it.
+- **Lock settings** on a lock's page renames it, changes its order, exports it
+  as a backup file, or deletes it.
 - A short privacy notice shows on the first visit, and again from **Privacy**
   in the side panel.
 - Until you have a lock, a short explanation of the tool sits above and below
@@ -85,33 +88,6 @@ To use your own subdomain:
    save. GitHub adds a `CNAME` file to the repository.
 4. When the certificate is ready, tick **Enforce HTTPS**.
 5. If you exported a backup, open the new address and use **Import backup**.
-
-### Set the canonical link
-
-The same page answers at more than one address (`/`, `/index.html`, with or
-without `?…`). The canonical link names the one search engines should list.
-Add it once the final address works over HTTPS:
-
-1. In `index.html`, find the comment that starts with `TODO canonical`. Put
-   your address in both lines, as the full `https://` address ending in `/`,
-   and take away the `<!--` and `-->` around them:
-
-   ```html
-   <link rel="canonical" href="https://locks.example.com/">
-   <meta property="og:url" content="https://locks.example.com/">
-   ```
-
-   The second line gives link previews the same address. The lines stay
-   commented out until then: a live `example.com` address would tell search
-   engines to list the wrong site.
-2. Commit and push. GitHub Pages publishes it within a few minutes.
-3. Check that it is live:
-
-   ```sh
-   curl -s https://locks.example.com/ | grep canonical
-   ```
-
-The site has one page, so it needs no sitemap.
 
 ## Files
 

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCodes, pickNext, randomInt, spaceSize } from '../js/codes.js';
+import { parseCodes, pickInOrder, pickNext, randomInt, spaceSize } from '../js/codes.js';
 
 /** Every code for these settings, lowest first, built independently of the app's code. */
 function allCodes(length, allowed) {
@@ -55,6 +55,18 @@ describe('randomInt', () => {
     for (let i = 0; i < 1000; i++) seen.add(randomInt(3));
     assert.deepEqual([...seen].sort(), [0, 1, 2]);
   });
+});
+
+describe('pickInOrder', () => {
+  for (const [order, allowed, triedFirst, inOrder] of [
+    ['up', ['1', '5', '9'], ['15', '91'], (codes) => codes],
+    ['down', ['0', '1', '2'], ['21', '02'], (codes) => codes.reverse()],
+  ]) {
+    it(`WHEN pressed until it stops, GIVEN counting ${order} and codes tried out of turn, THEN every other code comes once, in order, then nothing`, () => {
+      const shown = pressUntilDone((tried) => pickInOrder(2, allowed, tried, order), allowed.length ** 2, new Set(triedFirst));
+      assert.deepEqual(shown, inOrder(allCodes(2, allowed)).filter((c) => !triedFirst.includes(c)));
+    });
+  }
 });
 
 describe('parseCodes', () => {

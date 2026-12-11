@@ -53,11 +53,11 @@ describe('validateBackup', () => {
     ...overrides,
   });
 
-  it('WHEN checked, GIVEN a valid backup with fields the app does not use, THEN only the fields it uses come back, with the name trimmed', () => {
-    const data = backup({ projects: [{ ...goodProject(), injected: '<img onerror=alert(1)>' }] });
+  it('WHEN checked, GIVEN a valid backup with fields the app does not use, THEN only the fields it uses come back, with the name trimmed and the order kept', () => {
+    const data = backup({ projects: [{ ...goodProject(), order: 'down', injected: '<img onerror=alert(1)>' }] });
     assert.deepEqual(validateBackup(data), {
       projects: [{
-        id: 'p1', name: 'Bike lock', length: 3, allowed: ['0', '1', '2'],
+        id: 'p1', name: 'Bike lock', length: 3, allowed: ['0', '1', '2'], order: 'down',
         status: 'active', solvedCode: null, solvedAt: null, createdAt: 10, updatedAt: 20,
       }],
       attempts: [{ projectId: 'p1', code: '012', triedAt: 30, source: 'earlier' }],
@@ -75,6 +75,13 @@ describe('validateBackup', () => {
     const [p] = validateBackup(solved).projects;
     assert.deepEqual([p.status, p.solvedCode, p.solvedAt], ['solved', '210', 40]);
   });
+
+  for (const [what, order] of [['no order, as in older backups', undefined], ['an unknown order', 'sideways']]) {
+    it(`WHEN checked, GIVEN ${what}, THEN the lock goes at random`, () => {
+      const odd = backup({ projects: [{ ...goodProject(), order }] });
+      assert.equal(validateBackup(odd).projects[0].order, 'random');
+    });
+  }
 
   it('WHEN checked, GIVEN an unknown status, THEN the project counts as not opened', () => {
     const odd = backup({ projects: [{ ...goodProject(), status: 'weird', solvedCode: '210' }] });

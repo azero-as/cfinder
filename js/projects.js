@@ -1,7 +1,7 @@
 // Pure functions about projects: which one to open, how to describe one, and
 // checking a backup file before it is imported.
 
-import { MAX_LENGTH, MIN_LENGTH, isValidCode, normalizeAllowed } from './codes.js';
+import { MAX_LENGTH, MIN_LENGTH, ORDERS, isValidCode, normalizeAllowed } from './codes.js';
 
 export const APP_NAME = 'CFinder';
 // The app's first name. Backups keep it so files saved before the rename still import.
@@ -79,6 +79,8 @@ export function validateBackup(data) {
       name,
       length: p.length,
       allowed,
+      // Backups from before counting existed have no order: they were random.
+      order: ORDERS.includes(p.order) ? p.order : 'random',
       status: solved ? 'solved' : 'active',
       solvedCode: solved ? p.solvedCode : null,
       solvedAt: solved ? toTime(p.solvedAt) : null,

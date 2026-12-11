@@ -4,6 +4,7 @@
 export const MIN_LENGTH = 1;
 export const MAX_LENGTH = 8;
 export const ALL_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+export const ORDERS = ['random', 'up', 'down'];
 
 /** Sorted, de-duplicated digit strings, keeping only 0-9. */
 export function normalizeAllowed(digits) {
@@ -78,6 +79,22 @@ export function pickNext(length, allowed, tried, rand = randomInt) {
     if (!tried.has(code)) left.push(code);
   }
   return left.length ? left[rand(left.length)] : null;
+}
+
+/**
+ * The lowest untried code when counting up, or the highest when counting
+ * down; null when every code is tried. Codes tried out of turn, such as ones
+ * added by hand, are skipped. It looks at most one code past the tried ones,
+ * so it stays quick on 8-digit locks.
+ */
+export function pickInOrder(length, allowed, tried, order) {
+  const total = spaceSize(length, allowed);
+  if (tried.size >= total) return null;
+  for (let n = 0; n < total; n++) {
+    const code = codeFromIndex(order === 'down' ? total - 1 - n : n, length, allowed);
+    if (!tried.has(code)) return code;
+  }
+  return null;
 }
 
 /**
