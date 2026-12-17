@@ -420,6 +420,14 @@ details.panel h3 { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 700; letter
   .code.pop .digit.turn > * { animation: none; }
 }
 
+.chance { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chance strong {
+  display: block;
+  font: 700 1.75rem/1.2 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--accent);
+}
+
 .actions { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
 /* Spaced capitals are wide: tighten them so both buttons keep one line. */
 @media (max-width: 480px) { .actions .big { padding-inline: 1rem; letter-spacing: 0.08em; } }

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCodes, pickInOrder, pickNext, randomInt, spaceSize } from '../js/codes.js';
+import { codesInPlay, parseCodes, pickInOrder, pickNext, randomInt, spaceSize } from '../js/codes.js';
 
 /** Every code for these settings, lowest first, built independently of the app's code. */
 function allCodes(length, allowed) {
@@ -30,6 +30,18 @@ describe('spaceSize', () => {
   it('WHEN sized, GIVEN 4 digits from 0-9, THEN 10,000', () => {
     assert.equal(spaceSize(4, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']), 10_000);
   });
+});
+
+describe('codesInPlay', () => {
+  for (const [name, tried, left] of [
+    ['the first code is on screen', 1, 10_000],
+    ['the 101st code is on screen', 101, 9_900],
+    ['the last code is on screen', 10_000, 1],
+  ]) {
+    it(`WHEN counted, GIVEN 10,000 codes and ${name}, THEN ${left} could still be right`, () => {
+      assert.equal(codesInPlay(10_000, tried), left);
+    });
+  }
 });
 
 describe('pickNext', () => {

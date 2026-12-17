@@ -6,7 +6,7 @@
 // called a project.
 
 import * as db from './db.js';
-import { ALL_DIGITS, MAX_LENGTH, MIN_LENGTH, ORDERS, codeFromIndex, parseCodes, pickInOrder, pickNext, spaceSize } from './codes.js';
+import { ALL_DIGITS, MAX_LENGTH, MIN_LENGTH, ORDERS, codeFromIndex, codesInPlay, parseCodes, pickInOrder, pickNext, spaceSize } from './codes.js';
 import { APP_NAME, BACKUP_APP, BACKUP_VERSION, cleanName, describeDigits, pickStartProject, validateBackup } from './projects.js';
 
 const app = document.getElementById('app');
@@ -16,6 +16,8 @@ const pitchMore = document.getElementById('pitch-more');
 const homeTitle = document.title;
 const numbers = new Intl.NumberFormat();
 const percent = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 });
+// Significant digits, not decimals: with one decimal, 0.01% would show as 0%.
+const chancePercent = new Intl.NumberFormat(undefined, { style: 'percent', maximumSignificantDigits: 3 });
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const HISTORY_PAGE = 100;
 const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
@@ -214,6 +216,7 @@ async function projectView(id) {
   const meta = h('p', { class: 'meta' });
   const label = h('p', { class: 'code-label' });
   const codeSlot = h('div', { class: 'code-slot' });
+  const chance = h('p', { class: 'chance' });
   const live = h('p', { class: 'sr-only', 'aria-live': 'polite' });
   const nextBtn = h('button', { type: 'button', class: 'primary big', onclick: onNext }, 'Next code');
   const openedBtn = h('button', { type: 'button', class: 'success big', onclick: onOpened }, 'It opened!');
@@ -277,7 +280,7 @@ async function projectView(id) {
 
   const el = h('section', { class: 'project stack' },
     h('div', { class: 'page-head' }, title, meta),
-    h('div', { class: 'card code-card' }, label, codeSlot, live, actions, note, reopenBtn),
+    h('div', { class: 'card code-card' }, label, codeSlot, chance, live, actions, note, reopenBtn),
     h('div', { class: 'progress-wrap' }, progressText, progress),
     earlier,
     h('section', { class: 'card stack', 'aria-labelledby': 'history-title' }, historyTitle, filter, filterNote, list, more),
@@ -298,6 +301,13 @@ async function projectView(id) {
       if (code && lastShown !== null) boxes.classList.add('pop');
       lastShown = code;
       codeSlot.replaceChildren(boxes);
+    }
+
+    chance.hidden = solved || !current;
+    if (!chance.hidden) {
+      chance.replaceChildren(
+        h('strong', {}, chancePercent.format(1 / codesInPlay(total, tried))),
+        ' chance this is the one');
     }
 
     // Not disabled while busy: a disabled button loses keyboard focus.

@@ -3,7 +3,7 @@
 // from the network in the background, so a new version shows up on the
 // visit after it is published.
 
-const CACHE = 'digit-guesser-v2';
+const CACHE = 'digit-guesser-v3';
 const FILES = [
   './',
   'index.html',

@@ -16,6 +16,15 @@ export function spaceSize(length, allowed) {
   return allowed.length ** length;
 }
 
+/**
+ * How many codes could still be the right one while a code is on screen. That
+ * code is saved as tried the moment it is shown, but it is not ruled out yet,
+ * so it counts too. Its chance of opening the lock is 1 in this number.
+ */
+export function codesInPlay(total, triedCount) {
+  return total - triedCount + 1;
+}
+
 export function isValidCode(code, length, allowed) {
   return (
     typeof code === 'string' &&

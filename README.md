@@ -4,10 +4,15 @@ Forgot the code to a number lock? Add the lock, choose how many digits it has
 and which digits it uses, and the site shows one code at a time. Every code it
 shows is saved, and no code is shown twice.
 
+Use it at <https://cfinder.azero.no/>.
+
 - **Order** picks how codes come: at random, counting up (0000, 0001, …) or
   counting down (9999, 9998, …). Counting skips codes already tried. Change it
   any time under **Lock settings**.
 - **Next code** saves the next code you have not had before.
+- Under each code is the chance that it is the right one, if every code is
+  equally likely. It starts at 0.01% on a 4-digit lock, grows with every code
+  that fails, and reaches 100% on the last one.
 - **It opened!** marks the lock as opened and keeps the winning code.
   **It did not open after all** undoes that.
 - **Add codes you already tried** takes codes you tried before using the site,
@@ -69,26 +74,6 @@ Then open <http://localhost:8000>.
 npm test           # node --test, needs Node 20 or later
 ```
 
-## Publish on GitHub Pages
-
-1. Push the repository to GitHub.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, branch
-   `main`, folder `/ (root)`, and save.
-4. After a minute the site is at `https://<user>.github.io/<repository>/`.
-
-To use your own subdomain:
-
-1. If you have already saved tries, open the site, use **Export backup** and
-   keep the file. After the next steps the old address redirects to the new
-   one, and the data stored there can no longer be opened.
-2. At your DNS provider, add a `CNAME` record from the subdomain (for example
-   `locks.example.com`) to `<user>.github.io`.
-3. In **Settings → Pages**, enter the subdomain under **Custom domain** and
-   save. GitHub adds a `CNAME` file to the repository.
-4. When the certificate is ready, tick **Enforce HTTPS**.
-5. If you exported a backup, open the new address and use **Import backup**.
-
 ## Files
 
 | Path | What it does |
@@ -105,4 +90,5 @@ To use your own subdomain:
 | `manifest.webmanifest`, `icons/` | Name and icons when added to a home screen |
 | `tests/` | Tests for `codes.js` and `projects.js` |
 | `package.json` | Only the `npm start` and `npm test` commands; no dependencies |
+| `CNAME` | Tells GitHub Pages the site's address, cfinder.azero.no |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
